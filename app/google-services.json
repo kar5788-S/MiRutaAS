@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "71256152197",
+    "project_id": "mi-ruta-db",
+    "storage_bucket": "mi-ruta-db.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:71256152197:android:8fdc5431eb2aa5114431ec",
+        "android_client_info": {
+          "package_name": "com.example.miruta"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBVVJvkEjiDIgo3cA_b7mPhQIGLds6RThw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
