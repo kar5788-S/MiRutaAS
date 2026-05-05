@@ -32,12 +32,57 @@ import com.example.miruta.features.profile.SessionManager
 import com.google.firebase.auth.FirebaseAuth
 import android.widget.Toast
 import androidx.compose.ui.platform.LocalContext
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import android.util.Log
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
+import com.google.firebase.messaging.FirebaseMessaging
 
 val OrangeApp = Color(0xFFF57C00)
 val BgLight = Color(0xFFFDFBFA)
 
+
 @Composable
 fun LoginScreen(navController: NavController) {
+    val context = LocalContext.current
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (isGranted) {
+            Log.d("NOTIFICACIONES", "Permiso concedido")
+        } else {
+            Log.d("NOTIFICACIONES", "El usuario rechazó el permiso")
+        }
+    }
+
+    LaunchedEffect(Unit) {
+        // 1. Pedir permiso en Android 13+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val hasPermission = ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+
+            if (!hasPermission) {
+                permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+
+        // 2. Imprimir tu Token Único en la consola (Logcat)
+        FirebaseMessaging.getInstance().token.addOnCompleteListener { task ->
+            if (task.isSuccessful) {
+                val token = task.result
+                // ¡BUSCA ESTO EN TU LOGCAT! Lo necesitas para hacer la prueba.
+                Log.d("FCM_TOKEN", "EL TOKEN DE ESTE CELULAR ES: $token")
+            }
+        }
+    }
+
     var emailOrPhone by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
@@ -47,7 +92,6 @@ fun LoginScreen(navController: NavController) {
     val roles = listOf("Pasajero", "Chofer", "Checador")
 
     //Firebase
-    val context = LocalContext.current
     val auth = FirebaseAuth.getInstance()
 
     Box(
@@ -70,7 +114,7 @@ fun LoginScreen(navController: NavController) {
                 painter = painterResource(id = R.drawable.logo_miruta),
                 contentDescription = "Logo Mi Ruta",
                 modifier = Modifier
-                    .size(220.dp)
+                    .size(320.dp)
                     .padding(bottom = 16.dp)
             )
 
@@ -79,7 +123,7 @@ fun LoginScreen(navController: NavController) {
                 text = "Por un transporte público más eficiente",
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Medium,
-                color = Color.Gray,
+                color = Color(0xFF3D3D3D),
                 modifier = Modifier.padding(bottom = 32.dp)
             )
 
@@ -248,3 +292,4 @@ fun LoginScreen(navController: NavController) {
         }
     }
 }
+

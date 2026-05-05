@@ -29,3 +29,7 @@ val IconBusBg = Color(0xFFE8F5E9)
 val IconBusTint = Color(0xFF4CAF50)
 val IconTripBg = Color(0xFFE3F2FD)
 val IconTripTint = Color(0xFF1976D2)
+
+// App Specific Colors
+val OrangeApp = Color(0xFFF57C00)
+val BgLight = Color(0xFFFDFBFA)

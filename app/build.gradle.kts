@@ -57,6 +57,8 @@ dependencies {
 
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-database")
+    implementation("io.coil-kt:coil-compose:2.6.0")
+    implementation("com.google.firebase:firebase-messaging:23.4.1")
 
     implementation(libs.osmdroid)
     implementation(libs.androidx.preference.ktx)

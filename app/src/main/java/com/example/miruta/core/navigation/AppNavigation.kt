@@ -2,32 +2,38 @@ package com.example.miruta.core.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.navigation.NavHostController
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.example.miruta.features.splash.SplashScreen
-import com.example.miruta.features.login.LoginScreen
-import com.example.miruta.features.register.RegisterScreen
-import com.example.miruta.features.forgot.ForgotPasswordScreen
-import com.example.miruta.features.passenger.PassengerHomeScreen
-import com.example.miruta.features.passenger.PassengerFavoritesScreen
-import com.example.miruta.features.driver.ControlPanelScreen as DriverHomeScreen
-import com.example.miruta.features.admin.AdminMonitorScreen as AdminHomeScreen
-import com.example.miruta.features.profile.ProfileSettingsScreen
-import com.example.miruta.core.navigation.Screen
+import com.example.miruta.features.admin.AdminMonitorScreen
+import com.example.miruta.features.admin.AdminReportsScreen
 import com.example.miruta.features.driver.ControlPanelScreen
 import com.example.miruta.features.driver.DriverHistoryScreen
+import com.example.miruta.features.forgot.ForgotPasswordScreen
+import com.example.miruta.features.login.LoginScreen
+import com.example.miruta.features.passenger.PassengerFavoritesScreen
+import com.example.miruta.features.passenger.PassengerHomeScreen
+import com.example.miruta.features.passenger.PassengerViewModel
+import com.example.miruta.features.privacy.PrivacySecurityScreen
+import com.example.miruta.features.privacy.TermsAndConditionsScreen
+import com.example.miruta.features.profile.EditPersonalDataScreen
+import com.example.miruta.features.profile.NotificationsSettingsScreen
+import com.example.miruta.features.profile.ProfileSettingsScreen
+import com.example.miruta.features.register.RegisterScreen
+import com.example.miruta.features.splash.SplashScreen
 
 @Composable
 fun AppNavigation(modifier: Modifier = Modifier) {
     val navController = rememberNavController()
+    // Instancia única compartida del ViewModel para Pasajeros
+    val passengerViewModel: PassengerViewModel = viewModel()
+
     NavHost(
         navController = navController,
         startDestination = Screen.Splash.route,
         modifier = modifier
     ) {
-        // Pantallas de autenticación
         composable(Screen.Splash.route) {
             SplashScreen(navController)
         }
@@ -40,34 +46,46 @@ fun AppNavigation(modifier: Modifier = Modifier) {
         composable(Screen.ForgotPassword.route) {
             ForgotPasswordScreen(navController)
         }
-
-        // Pantallas de pasajero
+        
+        // Pasajero
         composable(Screen.PassengerHome.route) {
-            PassengerHomeScreen(navController)
+            PassengerHomeScreen(navController, passengerViewModel)
         }
-
-        // 2. Rutas exactas para que la barra inferior funcione sin errores
-        composable("passenger_favorites") {
-            PassengerFavoritesScreen(navController)
+        composable(Screen.FavoriteRoutes.route) {
+            PassengerFavoritesScreen(navController, passengerViewModel)
         }
-        composable("profile_settings") { // <-- 3. Pantalla de perfil integrada
-            ProfileSettingsScreen(navController)
-        }
-
-        // Pantallas de conductor
+        
+        // Conductor
         composable(Screen.DriverHome.route) {
-            DriverHomeScreen(navController)
-        }
-
-        // Pantallas de administrador
-        composable(Screen.AdminHome.route) {
-            AdminHomeScreen(navController)
-        }
-        composable("driver_panel") {
             ControlPanelScreen(navController)
         }
-        composable("driver_history") {
-            DriverHistoryScreen(navController) // La pantalla con la lista de viajes que diseñamos
+        composable(Screen.DriverHistory.route) {
+            DriverHistoryScreen(navController)
+        }
+        
+        // Administrador
+        composable(Screen.AdminHome.route) {
+            AdminMonitorScreen(navController)
+        }
+        composable(Screen.AdminReports.route) {
+            AdminReportsScreen(navController)
+        }
+        
+        // Perfil y Ajustes
+        composable(Screen.Profile.route) {
+            ProfileSettingsScreen(navController)
+        }
+        composable(Screen.EditPersonalData.route) {
+            EditPersonalDataScreen(navController)
+        }
+        composable(Screen.NotificationsSettings.route) {
+            NotificationsSettingsScreen(navController)
+        }
+        composable(Screen.PrivacySettings.route) {
+            PrivacySecurityScreen(navController)
+        }
+        composable(Screen.TermsConditions.route) {
+            TermsAndConditionsScreen(navController)
         }
     }
 }

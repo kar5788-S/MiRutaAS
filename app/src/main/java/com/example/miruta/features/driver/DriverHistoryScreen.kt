@@ -1,136 +1,241 @@
 package com.example.miruta.features.driver
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Dashboard
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.Route
+import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
-import androidx.navigation.compose.currentBackStackEntryAsState
+import com.example.miruta.features.driver.components.DriverBottomNavBar
 
-// Colores consistentes
 private val OrangeApp = Color(0xFFF57C00)
 private val BgLight = Color(0xFFFDFBFA)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DriverHistoryScreen(navController: NavController) {
-    // Datos simulados según tu imagen
+    var selectedPeriod by remember { mutableStateOf(0) }
+    val periods = listOf("Hoy", "Semana", "Mes")
+
+    // Datos simulados adaptados a la realidad de las "Vueltas"
     val viajes = listOf(
-        ViajeHistorial("Zacatlán - Huauchinango", "15/10/2023", "08:30 AM - 09:45 AM", "Finalizado"),
-        ViajeHistorial("Huauchinango - Zacatlán", "15/10/2023", "10:30 AM - 11:45 AM", "Finalizado"),
-        ViajeHistorial("Zacatlán - Chignahuapan", "14/10/2023", "07:00 AM - 07:45 AM", "Cancelado"),
-        ViajeHistorial("Chignahuapan - Zacatlán", "14/10/2023", "08:15 AM - 09:00 AM", "Finalizado")
+        ViajeHistorial("Vuelta 4", "Unidad 120", "15/10/2023", "02:30 PM - 04:00 PM", "En Ruta"),
+        ViajeHistorial("Vuelta 3", "Unidad 120", "15/10/2023", "12:00 PM - 01:45 PM", "Finalizado"),
+        ViajeHistorial("Vuelta 2", "Unidad 120", "15/10/2023", "09:30 AM - 11:15 AM", "Finalizado"),
+        ViajeHistorial("Vuelta 1", "Unidad 125", "15/10/2023", "06:00 AM - 07:45 AM", "Finalizado") // Aquí usamos otra unidad de ejemplo
     )
 
     Scaffold(
         topBar = {
-            Text(
-                text = "Historial de Viajes",
-                fontWeight = FontWeight.Bold,
-                fontSize = 22.sp
+            // TopBar ultra limpio, sin iconos que estorben
+            TopAppBar(
+                title = { Text("Historial de Vueltas", fontWeight = FontWeight.ExtraBold, fontSize = 28.sp) },
+                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = BgLight)
             )
         },
-        bottomBar = { DriverBottomNavBar(navController) } // Barra específica del chofer
+        bottomBar = { DriverBottomNavBar(navController) }
     ) { paddingValues ->
+
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .background(BgLight)
-                .padding(paddingValues)
-                .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            contentPadding = PaddingValues(vertical = 16.dp)
+                .padding(paddingValues),
+            contentPadding = PaddingValues(16.dp)
         ) {
+            item {
+                Column(modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp)) {
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        SummaryCard(
+                            modifier = Modifier.weight(1f),
+                            icon = Icons.Default.Sync, iconTint = Color(0xFF1976D2), iconBg = Color(0xFFE3F2FD),
+                            value = "3", label = "Vueltas Completas" // Cambiamos Viajes por Vueltas
+                        )
+                        SummaryCard(
+                            modifier = Modifier.weight(1f),
+                            icon = Icons.Default.Schedule, iconTint = OrangeApp, iconBg = Color(0xFFFFF3E0),
+                            value = "1h 45m", label = "Tiempo por Vuelta"
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        SummaryCard(
+                            modifier = Modifier.weight(1f),
+                            icon = Icons.Default.CheckCircle, iconTint = Color(0xFF388E3C), iconBg = Color(0xFFE8F5E9),
+                            value = "100%", label = "Puntualidad Bases" // Útil para que sepa si los checadores lo penalizan
+                        )
+                        SummaryCard(
+                            modifier = Modifier.weight(1f),
+                            icon = Icons.Default.Timer, iconTint = Color(0xFF009688), iconBg = Color(0xFFE0F2F1),
+                            value = "5.5 hrs", label = "Horas Manejadas" // Mejor que "Distancia" para un trabajador
+                        )
+                    }
+                }
+            }
+
+            // 2. PERÍODO (Filtro para la lista de abajo)
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    periods.forEachIndexed { index, title ->
+                        val isSelected = selectedPeriod == index
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(8.dp))
+                                .background(if (isSelected) OrangeApp else Color.White)
+                                .border(
+                                    width = 1.dp,
+                                    color = if (isSelected) OrangeApp else Color.LightGray,
+                                    shape = RoundedCornerShape(8.dp)
+                                )
+                                .clickable { selectedPeriod = index }
+                                .padding(vertical = 10.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = title,
+                                color = if (isSelected) Color.White else Color.Gray,
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                fontSize = 14.sp
+                            )
+                        }
+                    }
+                }
+            }
+
+            // 3. TÍTULO DE LA LISTA
+            item {
+                Text(
+                    text = "Detalle de Vueltas",
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color.Black,
+                    modifier = Modifier.padding(bottom = 12.dp, top = 8.dp)
+                )
+            }
+
+            // 4. LISTA DE VUELTAS
             items(viajes) { viaje ->
                 CardViajeHistorial(viaje)
+                Spacer(modifier = Modifier.height(12.dp))
             }
         }
     }
 }
 
+// Componente del Resumen
+@Composable
+fun SummaryCard(
+    modifier: Modifier = Modifier,
+    icon: ImageVector,
+    iconTint: Color,
+    iconBg: Color,
+    value: String,
+    label: String
+) {
+    Card(
+        modifier = modifier,
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        elevation = CardDefaults.cardElevation(1.dp),
+        shape = RoundedCornerShape(12.dp)
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Box(
+                modifier = Modifier.size(32.dp).background(iconBg, RoundedCornerShape(8.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(icon, contentDescription = null, tint = iconTint, modifier = Modifier.size(18.dp))
+            }
+            Spacer(modifier = Modifier.height(12.dp))
+            Text(text = value, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = Color.Black)
+            Spacer(modifier = Modifier.height(2.dp))
+            Text(text = label, fontSize = 12.sp, color = Color.Gray, lineHeight = 14.sp)
+        }
+    }
+}
+
+// Tarjeta Adaptada a Vueltas y Unidades
 @Composable
 fun CardViajeHistorial(viaje: ViajeHistorial) {
-    val statusColor = if (viaje.status == "Finalizado") Color(0xFF2E7D32) else Color.Red
+    val isEnRuta = viaje.status == "En Ruta"
+    val statusColor = if (isEnRuta) OrangeApp else if (viaje.status == "Finalizado") Color(0xFF2E7D32) else Color.Red
+    val statusBg = statusColor.copy(alpha = 0.1f)
 
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(2.dp),
-        shape = RoundedCornerShape(12.dp)
+        elevation = CardDefaults.cardElevation(1.dp),
+        shape = RoundedCornerShape(12.dp),
+        border = if (isEnRuta) BorderStroke(1.dp, OrangeApp) else null // Resalta si está en ruta actualmente
     ) {
         Row(
             modifier = Modifier.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            // Icono
             Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .background(Color(0xFFFFF3E0), RoundedCornerShape(8.dp)),
+                modifier = Modifier.size(40.dp).background(Color(0xFFF5F5F5), RoundedCornerShape(8.dp)),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(Icons.Default.Route, contentDescription = null, tint = OrangeApp)
+                Icon(Icons.Default.DirectionsBus, contentDescription = null, tint = Color.DarkGray)
             }
 
             Spacer(modifier = Modifier.width(16.dp))
 
+            // Textos centrales
             Column(modifier = Modifier.weight(1f)) {
-                Text(viaje.ruta, fontWeight = FontWeight.Bold, fontSize = 16.sp)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(viaje.vuelta, fontWeight = FontWeight.Bold, fontSize = 16.sp, color = Color.Black)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    // Pequeña etiqueta gris para la Unidad
+                    Text(
+                        text = viaje.unidad,
+                        fontSize = 11.sp,
+                        color = Color.DarkGray,
+                        modifier = Modifier.background(Color(0xFFEEEEEE), RoundedCornerShape(4.dp)).padding(horizontal = 6.dp, vertical = 2.dp)
+                    )
+                }
+                Spacer(modifier = Modifier.height(2.dp))
                 Text("${viaje.fecha} • ${viaje.horario}", color = Color.Gray, fontSize = 12.sp)
             }
 
+            // Status
             Text(
                 text = viaje.status,
                 color = statusColor,
                 fontWeight = FontWeight.Bold,
                 fontSize = 12.sp,
                 modifier = Modifier
-                    .background(statusColor.copy(alpha = 0.1f), RoundedCornerShape(4.dp))
-                    .padding(horizontal = 8.dp, vertical = 4.dp)
+                    .background(statusBg, RoundedCornerShape(6.dp))
+                    .padding(horizontal = 10.dp, vertical = 6.dp)
             )
         }
     }
 }
 
-data class ViajeHistorial(val ruta: String, val fecha: String, val horario: String, val status: String)
-
-@Composable
-fun DriverBottomNavBar(navController: NavController) {
-    val navBackStackEntry by navController.currentBackStackEntryAsState()
-    val currentRoute = navBackStackEntry?.destination?.route
-
-    NavigationBar(containerColor = Color.White) {
-        NavigationBarItem(
-            selected = currentRoute == "driver_panel",
-            onClick = { navController.navigate("driver_panel") { launchSingleTop = true } },
-            icon = { Icon(Icons.Default.Dashboard, contentDescription = null) },
-            label = { Text("Panel") }
-        )
-        NavigationBarItem(
-            selected = currentRoute == "driver_history",
-            onClick = { navController.navigate("driver_history") { launchSingleTop = true } },
-            icon = { Icon(Icons.Default.History, contentDescription = null) },
-            label = { Text("Historial") }
-        )
-        NavigationBarItem(
-            selected = currentRoute == "profile_settings",
-            onClick = { navController.navigate("profile_settings") { launchSingleTop = true } },
-            icon = { Icon(Icons.Default.Person, contentDescription = null) },
-            label = { Text("Perfil") }
-        )
-    }
-}
+// El modelo de datos cambia para reflejar la realidad del chofer
+data class ViajeHistorial(
+    val vuelta: String, // Ej: "Vuelta 1"
+    val unidad: String, // Ej: "Unidad 120"
+    val fecha: String,
+    val horario: String,
+    val status: String
+)

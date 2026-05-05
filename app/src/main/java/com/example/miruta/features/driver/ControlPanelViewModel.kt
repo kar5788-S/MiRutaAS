@@ -16,9 +16,15 @@ data class Parada(
 class ControlPanelViewModel : ViewModel() {
     var enRuta by mutableStateOf(false)
         private set
-    
+
     var rutaActual by mutableStateOf("")
         private set
+
+    // Solo las dos direcciones de la ruta fija
+    val rutasDisponibles = listOf(
+        "Zacatlán - Huauchinango",
+        "Huauchinango - Zacatlán"
+    )
 
     private val _paradas = MutableStateFlow(
         listOf(
@@ -38,15 +44,22 @@ class ControlPanelViewModel : ViewModel() {
 
     fun finalizarViaje() {
         enRuta = false
+        rutaActual = "" // Opcional: Limpia la ruta para la siguiente vuelta
     }
 
     fun seleccionarRuta(ruta: String) {
         rutaActual = ruta
     }
 
-    fun irARegistrarParada() {
-        // Lógica para registrar parada
+    fun reportarRetraso() {
+        // Lógica para notificar tráfico a la base de datos
     }
+
+    fun activarEmergencia() {
+        // Lógica de emergencia (911 o alerta al checador)
+    }
+
+    fun irARegistrarParada() { }
 
     fun toggleParada(index: Int) {
         val currentList = _paradas.value.toMutableList()
@@ -57,15 +70,9 @@ class ControlPanelViewModel : ViewModel() {
         }
     }
 
-    fun volverARuta() {
-        // Lógica para volver
-    }
+    fun volverARuta() { }
 
     fun abrirConfirmacion() {
         iniciarViaje()
-    }
-
-    fun activarEmergencia() {
-        // Lógica de emergencia
     }
 }

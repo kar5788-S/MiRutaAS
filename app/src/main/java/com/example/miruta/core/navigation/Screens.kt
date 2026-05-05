@@ -9,16 +9,20 @@ sealed class Screen(val route: String) {
 
     // Passenger
     object PassengerHome : Screen("passenger_home")
-    object FavoriteRoutes : Screen("favorite_routes")
+    object FavoriteRoutes : Screen("passenger_favorites")
 
     // Driver
-    object DriverHome : Screen("driver_home")
+    object DriverHome : Screen("driver_panel")
     object DriverHistory : Screen("driver_history")
 
     // Admin
-    object AdminHome : Screen("admin_home")
+    object AdminHome : Screen("admin_monitor")
     object AdminReports : Screen("admin_reports")
 
     // Profile (shared)
-    object Profile : Screen("profile")
+    object Profile : Screen("profile_settings")
+    object EditPersonalData : Screen("edit_personal_data")
+    object NotificationsSettings : Screen("notifications_settings")
+    object PrivacySettings : Screen("privacy_settings")
+    object TermsConditions : Screen("terms_conditions")
 }
